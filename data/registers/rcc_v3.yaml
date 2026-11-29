@@ -1041,8 +1041,8 @@ enum/PLLX_MUL:
     - name: MUL16
       description: PLL input clock x 16.
       value: 0b1110
-    - name: MUL6_5
-      description: PLL input clock x 6.5.
+    - name: MUL20
+      description: PLL input clock x 20.
       value: 0b1111
 enum/MCO:
   description: Microcontroller clock output.
