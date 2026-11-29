@@ -74,3 +74,6 @@
     - pin: PC12
       signal: SD
       remap: 1
+    - pin: PC7
+      signal: MCK
+      remap: 1
