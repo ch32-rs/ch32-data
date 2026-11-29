@@ -1,3 +1,4 @@
+# SPI2 of the chips without I2S. Chips with I2S include FV2x_V3x_SPI2_I2S2.yaml instead.
 - name: SPI2
   address: 0x40003800
   registers:
@@ -29,17 +30,4 @@
       remap: 0
     - pin: PB15
       signal: MOSI
-      remap: 0
-    # i2s
-    - pin: PB12
-      signal: WS
-      remap: 0
-    - pin: PB13
-      signal: CK
-      remap: 0
-    - pin: PB15
-      signal: SD
-      remap: 0
-    - pin: PC6
-      signal: MCK
       remap: 0
