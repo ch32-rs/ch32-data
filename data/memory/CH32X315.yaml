@@ -1,6 +1,7 @@
 memory:
 - name: USR_1
   kind: flash
+  mass_erase: true
   address: 0x8000000
   size: 192K
   modes:
@@ -16,6 +17,7 @@ memory:
     execute: true
 - name: USR_2
   kind: flash
+  mass_erase: true
   address: 0x8030000
   size: 288K
   modes:

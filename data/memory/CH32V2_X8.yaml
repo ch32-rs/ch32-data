@@ -2,6 +2,7 @@ include_memory: CH32V2_V3.yaml
 memory:
   - name: USR_2
     kind: flash
+    mass_erase: true
     address: 0x08010000
     size: 160K
     modes:

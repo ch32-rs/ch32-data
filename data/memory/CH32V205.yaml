@@ -6,6 +6,7 @@
 memory:
   - name: USR_1
     kind: flash
+    mass_erase: true
     address: 0x08000000
     modes:
       - type: fast
