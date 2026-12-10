@@ -127,7 +127,7 @@ impl Chip {
                 })?
                 .clone();
 
-            let (usr1_address, usr1_modes, usr1_access, usr1_cores) = {
+            let (usr1_address, usr1_modes, usr1_access, usr1_cores, usr1_mass_erase) = {
                 let usr1 = self
                     .memory
                     .iter_mut()
@@ -145,7 +145,13 @@ impl Chip {
                         self.name
                     )
                 })?;
-                (address, usr1.modes.clone(), usr1.access.clone(), usr1.cores.clone())
+                (
+                    address,
+                    usr1.modes.clone(),
+                    usr1.access.clone(),
+                    usr1.cores.clone(),
+                    usr1.mass_erase,
+                )
             };
 
             let ram = self
@@ -171,6 +177,7 @@ impl Chip {
                 self.memory.push(chip::Memory {
                     name: "USR_2".to_string(),
                     kind: Some(memory::Kind::Flash),
+                    mass_erase: usr1_mass_erase,
                     address: Some(usr1_address + default_opt.code),
                     size: Some(usr2_size),
                     modes: usr1_modes,
@@ -188,6 +195,12 @@ impl Chip {
                     r.name, self.name
                 ));
             }
+            if r.mass_erase.is_some() && r.kind.as_ref() != Some(&memory::Kind::Flash) {
+                return Err(format!(
+                    "memory region {:?} on chip {:?} sets mass_erase but is not flash memory",
+                    r.name, self.name
+                ));
+            }
         }
 
         if uses_new_schema && !self.memory.iter().any(|r| r.name == "USR_1") {
@@ -199,5 +212,82 @@ impl Chip {
         }
 
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+
+    use super::*;
+
+    #[test]
+    fn synthesized_usr2_inherits_mass_erase() {
+        let mut chip: Chip = serde_yaml::from_str(
+            r#"
+name: TEST
+family: TEST
+subfamily: TEST
+product_type: TEST
+packages: []
+memory:
+  - name: USR_1
+    kind: flash
+    address: 0x08000000
+    mass_erase: true
+  - name: RAM
+    kind: ram
+    address: 0x20000000
+memory_ram_code_config:
+  total_flash: 128K
+  default: default
+  configs:
+    - name: default
+      code: 64K
+      ram: 8K
+docs: []
+cores: []
+"#,
+        )
+        .unwrap();
+
+        chip.resolve_memory(Path::new("."), |_| Ok::<_, std::io::Error>(String::new()))
+            .unwrap();
+
+        let usr2 = chip
+            .memory
+            .iter()
+            .find(|region| region.name == "USR_2")
+            .unwrap();
+        assert_eq!(usr2.mass_erase, Some(true));
+        let ram = chip.memory.iter().find(|region| region.name == "RAM").unwrap();
+        assert_eq!(ram.mass_erase, None);
+    }
+
+    #[test]
+    fn rejects_mass_erase_on_non_flash_memory() {
+        let mut chip: Chip = serde_yaml::from_str(
+            r#"
+name: TEST
+family: TEST
+subfamily: TEST
+product_type: TEST
+packages: []
+memory:
+  - name: RAM
+    kind: ram
+    address: 0x20000000
+    size: 8K
+    mass_erase: true
+docs: []
+cores: []
+"#,
+        )
+        .unwrap();
+
+        let error = chip
+            .resolve_memory(Path::new("."), |_| Ok::<_, std::io::Error>(String::new()))
+            .unwrap_err();
+        assert!(error.contains("sets mass_erase but is not flash memory"));
     }
 }

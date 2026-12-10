@@ -18,6 +18,8 @@ pub struct Memory {
     pub name: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kind: Option<memory::Kind>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mass_erase: Option<bool>,
     #[serde(
         default,
         deserialize_with = "crate::deserialize_opt_size_with_suffix",
