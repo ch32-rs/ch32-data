@@ -61,7 +61,7 @@ block/SDIO:
       byte_offset: 60
       fieldset: MASK
     - name: FIFOCNT
-      description: FIFO word count.
+      description: 32-bit FIFO word count.
       byte_offset: 72
       access: Read
       fieldset: FIFOCNT
@@ -214,7 +214,7 @@ fieldset/FIFO:
       bit_offset: 0
       bit_size: 32
 fieldset/FIFOCNT:
-  description: FIFO word count.
+  description: 32-bit FIFO word count.
   fields:
     - name: FIFOCOUNT
       description: Remaining number of words to be written to or read from the FIFO.

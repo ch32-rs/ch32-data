@@ -378,10 +378,11 @@ fieldset/EVR:
       bit_offset: 19
       bit_size: 1
 
-# CH32V407RM V1.3 §19.4.12 (English) names bits 3 and 16..18. All four
-# read back independently on CH32V467 despite the reserved bits in the
-# Chinese diagram. Bits 30 and 31 also retain writes, but their functions
-# are undocumented. Leave them unnamed.
+# CH32V407RM V1.3 §19.4.12 reserves bits 3 and 16..18 in both diagrams.
+# The Chinese table omits bit 16 and reserves the other three. Of these
+# bits, ch32v4x7.h V1.0.5 defines only CRIE. All four independently set
+# and clear on CH32V467. Names follow the English table. Interrupt delivery
+# is unverified. Bits 30 and 31 also retain writes but have no known meaning.
 fieldset/INTENR:
   description: Interrupt enable register.
   fields:
@@ -470,9 +471,9 @@ fieldset/OWNDEVR:
       bit_offset: 1
       bit_size: 7
 
-# The English §19.4.15 diagram labels bit 17 CRACK, but the table calls
-# it reserved. On CH32V467 it sets DIS and locks DA in all four registers.
-# A controller-role request on the bus has not been tested.
+# CH32V407RM V1.3 §19.4.15 reserves bit 17 in both tables and ch32v4x7.h
+# V1.0.5 omits it. The English diagram labels it CRACK. On CH32V467
+# setting bit 17 sets DIS and blocks DA writes in all four registers.
 fieldset/DEVR:
   description: Target device characteristics register.
   fields:
@@ -485,7 +486,7 @@ fieldset/DEVR:
       bit_offset: 16
       bit_size: 1
     - name: CRACK
-      description: Controller-role request acknowledge. Setting this bit locks the dynamic address.
+      description: Locks the dynamic address. Controller-role acknowledgement is unverified.
       bit_offset: 17
       bit_size: 1
     - name: IBIDEN
@@ -513,7 +514,7 @@ fieldset/DEVRX:
       bit_offset: 16
       bit_size: 1
     - name: CRACK
-      description: Controller-role request acknowledge. Setting this bit locks the dynamic address.
+      description: Locks the dynamic address. Controller-role acknowledgement is unverified.
       bit_offset: 17
       bit_size: 1
     - name: IBIDEN

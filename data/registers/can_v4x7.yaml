@@ -512,9 +512,10 @@ fieldset/TXMDHR:
         len: 4
         stride: 8
 
-# CH32V407RM V1.3 §25.7.16 (English) and CAN_RXMIOR_FDF name bit 0 FDF,
-# but the manual describes it as reserved. Writes had no effect on either
-# FIFO on CH32V467. Classic loopback read zero. FD reception is unverified.
+# CH32V407RM V1.3 §25.7.16 (Chinese) reserves bit 0. The English diagram
+# and ch32v4x7.h V1.0.5 (CAN_RXMIOR_FDF) label it FDF, but the English
+# table also says reserved. On CH32V467 it stayed zero on both FIFOs
+# during classic CAN loopback and ignored writes. FD reception is unverified.
 fieldset/RXMIR:
   description: CAN receive FIFO mailbox identifier register.
   fields:

@@ -2,6 +2,8 @@
 # one core, 104 interrupt status bits, 256 priority bytes, and five event/core
 # registers. Field access is documented where the IR cannot encode mixed access.
 # IACTR is read-only status (9.4.5.33..35); .36 prints WO inconsistently.
+# CH32V467 readback for IPRIOR and ITHRESDR is 0xE0 after writing 0xFF.
+# Pending IRQs 16/17 tie at 0x90/0x80, but 17 wins at 0xA0/0x80.
 
 block/PFIC:
   description: CH32V407/CH32V467 single-core programmable fast interrupt controller.

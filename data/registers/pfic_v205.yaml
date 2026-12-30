@@ -136,7 +136,7 @@ block/PFIC:
     access: Write
     fieldset: IACTR3
   - name: IPRIOR
-    description: Interrupt priority byte. Bits 7:4 select the priority.
+    description: Interrupt priority byte. CH32V205RM V1.2 §9.5.2.29 specifies bits 7:6. Hardware verification pending.
     byte_offset: 1024
     bit_size: 8
     array:
@@ -384,7 +384,7 @@ fieldset/ITHRESDR:
   description: Interrupt Priority Register.
   fields:
   - name: THRESHOLD
-    description: THRESHOLD.
+    description: Priority threshold. CH32V205RM V1.2 §9.5.2.7 specifies bits 7:6. Hardware verification pending.
     bit_offset: 0
     bit_size: 8
 fieldset/SCTLR:
