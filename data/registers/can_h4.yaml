@@ -9,8 +9,12 @@
 # Differs from can_v4x7.yaml, which this file is derived from:
 #
 #   * 42 filter banks instead of 14. Banks 0..27 are configured through
-#     FMCFGR/FSCFGR/FAFIFOR/FWR, banks 28..41 through the *1 variants at
-#     0x208/0x210/0x218/0x220 (RM §28.7.20-28.7.28);
+#     FMCFGR/FSCFGR/FAFIFOR/FWR, banks 27..40 through the *1 variants at
+#     0x208/0x210/0x218/0x220 (RM §28.7.20-28.7.28). Bit n of a *1 register
+#     is bank 27 + n: the RM says 28 + n, but a CH32H417QEU6 (lot 31573FG07)
+#     with CAN3 in loopback behaves as 27 + n, and WCH's ch32h417_can.c also
+#     uses n - 27. Bank 41 cannot be activated there, because FWR1 bits 14
+#     and up are not writable;
 #   * FCTLR gains CAN2SB[12:8] and CAN3SB[21:16], the start bank of CAN2 and
 #     CAN3 (reset values 14 and 28);
 #   * CTLR gains CFGCANM (bit 17);
@@ -136,7 +140,7 @@ block/CAN:
       byte_offset: 516
       fieldset: FMCFGR
     - name: FMCFGR1
-      description: CAN filter mode register 1 (banks 28..41).
+      description: CAN filter mode register 1 (bit n is bank 27 + n, banks 27..40).
       byte_offset: 520
       fieldset: FMCFGR1
     - name: FSCFGR
@@ -144,7 +148,7 @@ block/CAN:
       byte_offset: 524
       fieldset: FSCFGR
     - name: FSCFGR1
-      description: CAN filter scale register 1 (banks 28..41).
+      description: CAN filter scale register 1 (bit n is bank 27 + n, banks 27..40).
       byte_offset: 528
       fieldset: FSCFGR1
     - name: FAFIFOR
@@ -152,7 +156,7 @@ block/CAN:
       byte_offset: 532
       fieldset: FAFIFOR
     - name: FAFIFOR1
-      description: CAN filter FIFO assignment register 1 (banks 28..41).
+      description: CAN filter FIFO assignment register 1 (bit n is bank 27 + n, banks 27..40).
       byte_offset: 536
       fieldset: FAFIFOR1
     - name: FWR
@@ -160,7 +164,7 @@ block/CAN:
       byte_offset: 540
       fieldset: FWR
     - name: FWR1
-      description: CAN filter activation register 1 (banks 28..41).
+      description: CAN filter activation register 1 (bit n is bank 27 + n, banks 27..40).
       byte_offset: 544
       fieldset: FWR1
     - name: FR
@@ -640,7 +644,7 @@ fieldset/FMCFGR:
         stride: 1
 
 fieldset/FMCFGR1:
-  description: CAN filter mode register 1 (banks 28..41).
+  description: CAN filter mode register 1 (bit n is bank 27 + n, banks 27..40).
   fields:
     - name: FBM
       description: Filter mode.
@@ -662,7 +666,7 @@ fieldset/FSCFGR:
         stride: 1
 
 fieldset/FSCFGR1:
-  description: CAN filter scale register 1 (banks 28..41).
+  description: CAN filter scale register 1 (bit n is bank 27 + n, banks 27..40).
   fields:
     - name: FSC
       description: Filter scale configuration.
@@ -684,7 +688,7 @@ fieldset/FAFIFOR:
         stride: 1
 
 fieldset/FAFIFOR1:
-  description: CAN filter FIFO assignment register 1 (banks 28..41).
+  description: CAN filter FIFO assignment register 1 (bit n is bank 27 + n, banks 27..40).
   fields:
     - name: FFA
       description: Filter FIFO assignment.
@@ -706,7 +710,7 @@ fieldset/FWR:
         stride: 1
 
 fieldset/FWR1:
-  description: CAN filter activation register 1 (banks 28..41).
+  description: CAN filter activation register 1 (bit n is bank 27 + n, banks 27..40).
   fields:
     - name: FACT
       description: Filter active.
