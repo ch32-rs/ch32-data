@@ -164,14 +164,14 @@ fieldset/DMA_BUF0:
   - name: DMA_BUF0
     description: DMA receive address 0.
     bit_offset: 0
-    bit_size: 17
+    bit_size: 32
 fieldset/DMA_BUF1:
   description: Digital Video DMA address register. (DVP_DMA_BUF1).
   fields:
   - name: DMA_BUF1
     description: DMA receive address 1.
     bit_offset: 0
-    bit_size: 17
+    bit_size: 32
 fieldset/DR:
   description: Digital Video Data register. (DVP_DR).
   fields:

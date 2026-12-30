@@ -135,6 +135,10 @@ fieldset/BWTR1:
       description: Data-phase duration.
       bit_offset: 8
       bit_size: 8
+    - name: BUSTURN
+      description: Bus turnaround phase duration.
+      bit_offset: 16
+      bit_size: 4
     - name: ACCMOD
       description: Access mode.
       bit_offset: 28

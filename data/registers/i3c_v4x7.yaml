@@ -378,12 +378,20 @@ fieldset/EVR:
       bit_offset: 19
       bit_size: 1
 
+# CH32V407RM V1.3 §19.4.12 (English) names bits 3 and 16..18. All four
+# read back independently on CH32V467 despite the reserved bits in the
+# Chinese diagram. Bits 30 and 31 also retain writes, but their functions
+# are undocumented. Leave them unnamed.
 fieldset/INTENR:
   description: Interrupt enable register.
   fields:
     - name: CFNFIE
       description: Control FIFO not full interrupt enable.
       bit_offset: 2
+      bit_size: 1
+    - name: SFNEIE
+      description: Status FIFO not empty interrupt enable.
+      bit_offset: 3
       bit_size: 1
     - name: TXFNFIE
       description: Transmit FIFO not full interrupt enable.
@@ -408,6 +416,18 @@ fieldset/INTENR:
     - name: IBIIE
       description: In-band interrupt request enable.
       bit_offset: 15
+      bit_size: 1
+    - name: IBIENDIE
+      description: Interrupt enable for the end of an IBI (target).
+      bit_offset: 16
+      bit_size: 1
+    - name: CRIE
+      description: Controller-role request interrupt enable (controller).
+      bit_offset: 17
+      bit_size: 1
+    - name: CRUPDIE
+      description: Controller-role update interrupt enable (target).
+      bit_offset: 18
       bit_size: 1
     - name: HJIE
       description: Hot-join request interrupt enable.
@@ -450,6 +470,9 @@ fieldset/OWNDEVR:
       bit_offset: 1
       bit_size: 7
 
+# The English §19.4.15 diagram labels bit 17 CRACK, but the table calls
+# it reserved. On CH32V467 it sets DIS and locks DA in all four registers.
+# A controller-role request on the bus has not been tested.
 fieldset/DEVR:
   description: Target device characteristics register.
   fields:
@@ -461,28 +484,8 @@ fieldset/DEVR:
       description: In-band interrupt request acknowledge.
       bit_offset: 16
       bit_size: 1
-    - name: IBIDEN
-      description: In-band interrupt payload enable.
-      bit_offset: 18
-      bit_size: 1
-    - name: SUSP
-      description: Suspend or stop the transfer on a received in-band interrupt.
-      bit_offset: 19
-      bit_size: 1
-    - name: DIS
-      description: Write to the dynamic address disabled.
-      bit_offset: 31
-      bit_size: 1
-
-fieldset/DEVRX:
-  description: Target device characteristics register, with controller-role acknowledge.
-  fields:
-    - name: DA
-      description: Assigned 7-bit dynamic address of the target.
-      bit_offset: 1
-      bit_size: 7
     - name: CRACK
-      description: Controller-role request acknowledge.
+      description: Controller-role request acknowledge. Setting this bit locks the dynamic address.
       bit_offset: 17
       bit_size: 1
     - name: IBIDEN
@@ -494,7 +497,35 @@ fieldset/DEVRX:
       bit_offset: 19
       bit_size: 1
     - name: DIS
-      description: Write to the dynamic address disabled.
+      description: Dynamic address write lock (read-only).
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/DEVRX:
+  description: Target device characteristics register.
+  fields:
+    - name: DA
+      description: Assigned 7-bit dynamic address of the target.
+      bit_offset: 1
+      bit_size: 7
+    - name: IBIACK
+      description: In-band interrupt request acknowledge.
+      bit_offset: 16
+      bit_size: 1
+    - name: CRACK
+      description: Controller-role request acknowledge. Setting this bit locks the dynamic address.
+      bit_offset: 17
+      bit_size: 1
+    - name: IBIDEN
+      description: In-band interrupt payload enable.
+      bit_offset: 18
+      bit_size: 1
+    - name: SUSP
+      description: Suspend or stop the transfer on a received in-band interrupt.
+      bit_offset: 19
+      bit_size: 1
+    - name: DIS
+      description: Dynamic address write lock (read-only).
       bit_offset: 31
       bit_size: 1
 
