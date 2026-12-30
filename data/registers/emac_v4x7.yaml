@@ -967,7 +967,7 @@ fieldset/MMCCR:
       bit_size: 1
     - name: MCF
       description: MMC counter freeze.
-      bit_offset: 31
+      bit_offset: 3
       bit_size: 1
 fieldset/MMCRAFCR:
   description: Ethernet MMC received frames counter register.

@@ -733,6 +733,10 @@ fieldset/RSTSCKR:
       description: Window watchdog reset flag.
       bit_offset: 30
       bit_size: 1
+    - name: LPWRRSTF
+      description: Low-power reset flag. Cleared by RMVF. Available when the fifth digit from the end of the lot number is greater than zero.
+      bit_offset: 31
+      bit_size: 1
 enum/MCO:
   description: Microcontroller clock output.
   bit_size: 4

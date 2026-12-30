@@ -512,6 +512,9 @@ fieldset/TXMDHR:
         len: 4
         stride: 8
 
+# CH32V407RM V1.3 §25.7.16 (English) and CAN_RXMIOR_FDF name bit 0 FDF,
+# but the manual describes it as reserved. Writes had no effect on either
+# FIFO on CH32V467. Classic loopback read zero. FD reception is unverified.
 fieldset/RXMIR:
   description: CAN receive FIFO mailbox identifier register.
   fields:
@@ -539,6 +542,18 @@ fieldset/RXMDTR:
       description: Data length code.
       bit_offset: 0
       bit_size: 4
+    - name: BRS
+      description: Bit rate switch bit of the received frame.
+      bit_offset: 4
+      bit_size: 1
+    - name: ESI
+      description: Error state indicator bit of the received frame.
+      bit_offset: 5
+      bit_size: 1
+    - name: RES
+      description: RES bit of the received frame.
+      bit_offset: 6
+      bit_size: 1
     - name: FMI
       description: Filter match index.
       bit_offset: 8

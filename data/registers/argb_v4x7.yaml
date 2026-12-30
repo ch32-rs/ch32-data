@@ -59,7 +59,7 @@ fieldset/CNTR:
     - name: CNT
       description: ARGB base counter.
       bit_offset: 0
-      bit_size: 16
+      bit_size: 17
 fieldset/CTLR:
   description: ARGB Control Register.
   fields:
@@ -123,7 +123,7 @@ fieldset/DAT_CYC:
     - name: DAT_CYC
       description: ARGB data refresh cycle length in bytes.
       bit_offset: 0
-      bit_size: 4
+      bit_size: 16
 fieldset/RST_ARR:
   description: ARGB RESET Code Width Configuration Register.
   fields:
@@ -158,11 +158,15 @@ fieldset/STATR:
       description: 'Send a buffer empty interrupt flag, writing DATAR will clear the subflag.'
       bit_offset: 5
       bit_size: 1
+    - name: STATE
+      description: Transmit state (0 = idle, 1 = data, 2 = reset code, 3 = reserved).
+      bit_offset: 6
+      bit_size: 2
     - name: BIT_CNT
       description: Send bit counter.
       bit_offset: 8
       bit_size: 3
     - name: BYTE_CNT
-      description: Send byte counters.
-      bit_offset: 11
-      bit_size: 5
+      description: Transmitted byte count.
+      bit_offset: 16
+      bit_size: 16

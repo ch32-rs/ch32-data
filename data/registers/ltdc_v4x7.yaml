@@ -213,6 +213,10 @@ fieldset/IER:
       description: FIFO Underrun Interrupt Enable.
       bit_offset: 1
       bit_size: 1
+    - name: DMA_DISABLE
+      description: Disable DMA, reload the fetch address from CFBADD and clear the FIFO. Available when the fifth digit from the end of the lot number is greater than zero.
+      bit_offset: 2
+      bit_size: 1
     - name: RRIE
       description: Register Reload interrupt enable.
       bit_offset: 3

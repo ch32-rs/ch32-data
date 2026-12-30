@@ -68,7 +68,7 @@ block/SDIO:
       byte_offset: 60
       fieldset: MASK
     - name: FIFOCNT
-      description: "Bits 23:0 = FIFOCOUNT: Remaining number of words to be written to or read from the FIFO."
+      description: FIFO word count.
       byte_offset: 72
       access: Read
       fieldset: FIFOCNT
@@ -187,11 +187,11 @@ fieldset/DCTRL:
       description: Data block size.
       bit_offset: 4
       bit_size: 4
-    - name: PWSTART
+    - name: RWSTART
       description: Read wait start.
       bit_offset: 8
       bit_size: 1
-    - name: PWSTOP
+    - name: RWSTOP
       description: Read wait stop.
       bit_offset: 9
       bit_size: 1
@@ -248,9 +248,9 @@ fieldset/FIFO:
       bit_offset: 0
       bit_size: 32
 fieldset/FIFOCNT:
-  description: "Bits 23:0 = FIFOCOUNT: Remaining number of words to be written to or read from the FIFO."
+  description: FIFO word count.
   fields:
-    - name: FIF0COUNT
+    - name: FIFOCOUNT
       description: Remaining number of words to be written to or read from the FIFO.
       bit_offset: 0
       bit_size: 32
@@ -352,7 +352,7 @@ fieldset/MASK:
       description: Start bit error interrupt enable.
       bit_offset: 9
       bit_size: 1
-    - name: DBACKENDIE
+    - name: DBCKENDIE
       description: Data block end interrupt enable.
       bit_offset: 10
       bit_size: 1
@@ -404,7 +404,7 @@ fieldset/MASK:
       description: SDIO mode interrupt received interrupt enable.
       bit_offset: 22
       bit_size: 1
-    - name: CEATENDIE
+    - name: CEATAENDIE
       description: CE-ATA command completion signal received interrupt enable.
       bit_offset: 23
       bit_size: 1

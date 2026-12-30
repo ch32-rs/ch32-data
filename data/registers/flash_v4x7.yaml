@@ -182,6 +182,14 @@ fieldset/OBR:
     bit_offset: 8
     bit_size: 1
     enum: RamCodeMode
+  - name: DATA0
+    description: User data byte 0 loaded from the option bytes.
+    bit_offset: 10
+    bit_size: 8
+  - name: DATA1
+    description: User data byte 1 loaded from the option bytes.
+    bit_offset: 18
+    bit_size: 8
 fieldset/STATR:
   description: Status register.
   fields:

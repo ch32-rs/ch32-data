@@ -1,4 +1,4 @@
-# CH32V407RM V1.2 section 9.4.5. Derived from pfic_rv4, not pfic_h4:
+# CH32V407RM V1.3 section 9.4.5. Derived from pfic_rv4, not pfic_h4:
 # one core, 104 interrupt status bits, 256 priority bytes, and five event/core
 # registers. Field access is documented where the IR cannot encode mixed access.
 # IACTR is read-only status (9.4.5.33..35); .36 prints WO inconsistently.
@@ -47,7 +47,7 @@ block/PFIC:
     access: Read
     fieldset: IPR4
   - name: ITHRESDR
-    description: Interrupt Priority Register.
+    description: Interrupt priority threshold register.
     byte_offset: 64
     fieldset: ITHRESDR
   - name: CFGR
@@ -181,7 +181,7 @@ block/PFIC:
     access: Read
     fieldset: IACTR4
   - name: IPRIOR
-    description: Priority byte for interrupt ID 0..255. Bits 7:4 select priority; bits 3:0 read as zero.
+    description: Priority byte for interrupt ID 0..255. Bits 7:5 select priority. Bits 4:0 read as zero. CH32V407RM V1.3 §9.4.5.37 lists bits 7:4.
     array:
       len: 256
       stride: 1
@@ -561,10 +561,10 @@ fieldset/ISR4:
     bit_offset: 0
     bit_size: 8
 fieldset/ITHRESDR:
-  description: Interrupt Priority Register.
+  description: Interrupt priority threshold register.
   fields:
   - name: THRESHOLD
-    description: THRESHOLD.
+    description: Bits 7:5 set the priority threshold. Bits 4:0 read as zero. Zero disables the threshold. CH32V407RM V1.3 §9.4.5.9 lists bits 7:4.
     bit_offset: 0
     bit_size: 8
 fieldset/SCTLR:
