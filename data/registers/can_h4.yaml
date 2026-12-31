@@ -8,13 +8,15 @@
 #
 # Differs from can_v4x7.yaml, which this file is derived from:
 #
-#   * 42 filter banks instead of 14. Banks 0..27 are configured through
-#     FMCFGR/FSCFGR/FAFIFOR/FWR, banks 27..40 through the *1 variants at
-#     0x208/0x210/0x218/0x220 (RM §28.7.20-28.7.28). Bit n of a *1 register
-#     is bank 27 + n: the RM says 28 + n, but a CH32H417QEU6 (lot 31573FG07)
-#     with CAN3 in loopback behaves as 27 + n, and WCH's ch32h417_can.c also
-#     uses n - 27. Bank 41 cannot be activated there, because FWR1 bits 14
-#     and up are not writable;
+#   * 42 filter banks instead of 14. Filter control bits are numbered as in
+#     the RM (§28.7.20-28.7.28): bit n has control index k = n in
+#     FMCFGR/FSCFGR/FAFIFOR/FWR and k = 28 + n in the *1 variants at
+#     0x208/0x210/0x218/0x220. The FR pair behind a control index depends on
+#     the owner, which the RM does not say: CAN1 and CAN2 use FR pair k, CAN3
+#     uses FR pair k - 1. With CAN3 enabled, its first control index is
+#     CAN3SB + 1 and its first FR pair is CAN3SB. When CAN2SB is below
+#     CAN3SB, control index CAN3SB belongs to CAN2, so CAN2 and CAN3 share
+#     that FR pair;
 #   * FCTLR gains CAN2SB[12:8] and CAN3SB[21:16], the start bank of CAN2 and
 #     CAN3 (reset values 14 and 28);
 #   * CTLR gains CFGCANM (bit 17);
@@ -136,35 +138,35 @@ block/CAN:
       byte_offset: 512
       fieldset: FCTLR
     - name: FMCFGR
-      description: CAN filter mode register (banks 0..27).
+      description: CAN filter mode register (bit n is control index k = n; CAN1/CAN2 use FR pair k, CAN3 uses FR pair k - 1).
       byte_offset: 516
       fieldset: FMCFGR
     - name: FMCFGR1
-      description: CAN filter mode register 1 (bit n is bank 27 + n, banks 27..40).
+      description: CAN filter mode register 1 (bit n is control index k = 28 + n; CAN1/CAN2 use FR pair k, CAN3 uses FR pair k - 1).
       byte_offset: 520
       fieldset: FMCFGR1
     - name: FSCFGR
-      description: CAN filter scale register (banks 0..27).
+      description: CAN filter scale register (bit n is control index k = n; CAN1/CAN2 use FR pair k, CAN3 uses FR pair k - 1).
       byte_offset: 524
       fieldset: FSCFGR
     - name: FSCFGR1
-      description: CAN filter scale register 1 (bit n is bank 27 + n, banks 27..40).
+      description: CAN filter scale register 1 (bit n is control index k = 28 + n; CAN1/CAN2 use FR pair k, CAN3 uses FR pair k - 1).
       byte_offset: 528
       fieldset: FSCFGR1
     - name: FAFIFOR
-      description: CAN filter FIFO assignment register (banks 0..27).
+      description: CAN filter FIFO assignment register (bit n is control index k = n; CAN1/CAN2 use FR pair k, CAN3 uses FR pair k - 1).
       byte_offset: 532
       fieldset: FAFIFOR
     - name: FAFIFOR1
-      description: CAN filter FIFO assignment register 1 (bit n is bank 27 + n, banks 27..40).
+      description: CAN filter FIFO assignment register 1 (bit n is control index k = 28 + n; CAN1/CAN2 use FR pair k, CAN3 uses FR pair k - 1).
       byte_offset: 536
       fieldset: FAFIFOR1
     - name: FWR
-      description: CAN filter activation register (banks 0..27).
+      description: CAN filter activation register (bit n is control index k = n; CAN1/CAN2 use FR pair k, CAN3 uses FR pair k - 1).
       byte_offset: 540
       fieldset: FWR
     - name: FWR1
-      description: CAN filter activation register 1 (bit n is bank 27 + n, banks 27..40).
+      description: CAN filter activation register 1 (bit n is control index k = 28 + n; CAN1/CAN2 use FR pair k, CAN3 uses FR pair k - 1).
       byte_offset: 544
       fieldset: FWR1
     - name: FR
@@ -628,12 +630,12 @@ fieldset/FCTLR:
       bit_offset: 8
       bit_size: 5
     - name: CAN3SB
-      description: Start bank of CAN3's filters; 42 means CAN3 takes none.
+      description: Start of CAN3's filters. The first CAN3 control index is CAN3SB + 1 and its first FR pair is CAN3SB; 42 disables CAN3's filters.
       bit_offset: 16
       bit_size: 6
 
 fieldset/FMCFGR:
-  description: CAN filter mode register (banks 0..27).
+  description: CAN filter mode register (bit n is control index k = n; CAN1/CAN2 use FR pair k, CAN3 uses FR pair k - 1).
   fields:
     - name: FBM
       description: Filter mode.
@@ -644,7 +646,7 @@ fieldset/FMCFGR:
         stride: 1
 
 fieldset/FMCFGR1:
-  description: CAN filter mode register 1 (bit n is bank 27 + n, banks 27..40).
+  description: CAN filter mode register 1 (bit n is control index k = 28 + n; CAN1/CAN2 use FR pair k, CAN3 uses FR pair k - 1).
   fields:
     - name: FBM
       description: Filter mode.
@@ -655,7 +657,7 @@ fieldset/FMCFGR1:
         stride: 1
 
 fieldset/FSCFGR:
-  description: CAN filter scale register (banks 0..27).
+  description: CAN filter scale register (bit n is control index k = n; CAN1/CAN2 use FR pair k, CAN3 uses FR pair k - 1).
   fields:
     - name: FSC
       description: Filter scale configuration.
@@ -666,7 +668,7 @@ fieldset/FSCFGR:
         stride: 1
 
 fieldset/FSCFGR1:
-  description: CAN filter scale register 1 (bit n is bank 27 + n, banks 27..40).
+  description: CAN filter scale register 1 (bit n is control index k = 28 + n; CAN1/CAN2 use FR pair k, CAN3 uses FR pair k - 1).
   fields:
     - name: FSC
       description: Filter scale configuration.
@@ -677,7 +679,7 @@ fieldset/FSCFGR1:
         stride: 1
 
 fieldset/FAFIFOR:
-  description: CAN filter FIFO assignment register (banks 0..27).
+  description: CAN filter FIFO assignment register (bit n is control index k = n; CAN1/CAN2 use FR pair k, CAN3 uses FR pair k - 1).
   fields:
     - name: FFA
       description: Filter FIFO assignment.
@@ -688,7 +690,7 @@ fieldset/FAFIFOR:
         stride: 1
 
 fieldset/FAFIFOR1:
-  description: CAN filter FIFO assignment register 1 (bit n is bank 27 + n, banks 27..40).
+  description: CAN filter FIFO assignment register 1 (bit n is control index k = 28 + n; CAN1/CAN2 use FR pair k, CAN3 uses FR pair k - 1).
   fields:
     - name: FFA
       description: Filter FIFO assignment.
@@ -699,7 +701,7 @@ fieldset/FAFIFOR1:
         stride: 1
 
 fieldset/FWR:
-  description: CAN filter activation register (banks 0..27).
+  description: CAN filter activation register (bit n is control index k = n; CAN1/CAN2 use FR pair k, CAN3 uses FR pair k - 1).
   fields:
     - name: FACT
       description: Filter active.
@@ -710,7 +712,7 @@ fieldset/FWR:
         stride: 1
 
 fieldset/FWR1:
-  description: CAN filter activation register 1 (bit n is bank 27 + n, banks 27..40).
+  description: CAN filter activation register 1 (bit n is control index k = 28 + n; CAN1/CAN2 use FR pair k, CAN3 uses FR pair k - 1).
   fields:
     - name: FACT
       description: Filter active.
