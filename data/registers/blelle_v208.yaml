@@ -1,97 +1,192 @@
-# CH32V208 BLE Link-Layer Engine (gptrLLEReg) — TIMING / STATE / TIMER / DMA.
-#
-# Scope: only items touched by the working ch32-hal BLE adv-TX + scan-RX paths
-# are decoded; the rest are filler u32 placeholders so the block layout stays
-# addressable.
-#
-# Naming caveat: WCH header calls this block "gptrLLEReg" but the BB IRQ path
-# also writes CTRL/GO and IRQ at base 0x40024200. Treat the label as
-# informational; physical address is canonical.
+# V208 layout shared with F208. Field evidence from wchble (ch32v208) and ch32fun iSLER.
+# Overlapping views retain the original PAC names and register types.
 block/BLE_LLE:
-  description: BLE Link-Layer Engine — timing, state machine, IRQ, DMA buffer ptr.
+  description: BLE link-layer commands, events, timers and DMA.
   items:
     - name: CTRL
-      description: Link-layer CTRL — channel field bits[5:0], whitening bit6, mode bits[8:7], rate bits[13:12], BLE GO bit23.
+      description: Legacy command register view. Use CMD for command fields.
       byte_offset: 0
       fieldset: CTRL
+    - name: CMD
+      description: Link command and activity flags.
+      byte_offset: 0
+      fieldset: CMD
     - name: CRC_INIT
-      description: CRC seed (BLE adv default 0x555555).
+      description: Legacy raw view of CRC_AA_CFG. The packet seed is in BLE_BB.CRC_INIT.
       byte_offset: 4
+    - name: CRC_AA_CFG
+      description: Link configuration.
+      byte_offset: 4
+      fieldset: CRC_AA_CFG
     - name: ACCESS_ADDR
-      description: Access address / IRQ status (W1C). Read=live status; write 1 to clear, or write ADV AA 0x8E89BED6 for advertising.
+      description: Legacy raw view of IRQSTAT (W1C). The packet address is in BLE_BB.ACCESS_ADDR.
       byte_offset: 8
+    - name: IRQSTAT
+      description: Interrupt status (W1C). Write a mask of events to clear. Avoid read-modify-write.
+      byte_offset: 8
+      fieldset: IRQSTAT
     - name: IRQ_MASK
-      description: IRQ mask (default 0xF00F = bits[15:12] + bits[3:0]).
+      description: Raw interrupt mask. See GUARD for event bits.
       byte_offset: 12
+    - name: GUARD
+      description: Interrupt enables. TMR0 also guards window updates.
+      byte_offset: 12
+      fieldset: GUARD
     - name: TIMING0
-      description: Timing slot 0 (default 140).
+      description: Link timing slot 0.
       byte_offset: 20
     - name: STATE_MACHINE
-      description: Link-layer state machine (108=Sleep, 93=ConnRxWait, 97=ConnTxPrep, 101=ConnAckWait, 105=ConnEventClosing, 107=SleepPrep).
+      description: Link timing slot 1.
       byte_offset: 28
       fieldset: STATE_MACHINE
     - name: TIMING2
-      description: Timing slot 2 (default 140).
+      description: Link timing slot 2.
       byte_offset: 36
     - name: TIMING3
-      description: Timing slot 3 (default 60).
+      description: Link timing slot 3.
       byte_offset: 44
     - name: TIMING4
-      description: Timing slot 4 (default 140).
+      description: Link timing slot 4.
       byte_offset: 52
     - name: TIMING5
-      description: Timing slot 5 (default 60).
+      description: Link timing slot 5.
       byte_offset: 60
     - name: TIMING6
-      description: Timing slot 6 (default 140).
+      description: Link timing slot 6.
       byte_offset: 68
     - name: TIMING7
-      description: Timing slot 7 (default 108).
+      description: Link timing slot 7.
       byte_offset: 76
     - name: SETTLE
-      description: Settle timer used during BLE_RegInit (93 during cal, 0 post).
+      description: Raw view of MODE.
       byte_offset: 80
+    - name: MODE
+      description: Link operation.
+      byte_offset: 80
+      fieldset: MODE
     - name: TIMER
-      description: Countdown timer for RFEND_WaitTune; written from gBleIPPara[16..19] (=776 for ADV TX).
+      description: Window countdown (TMR0), in half-microsecond units.
       byte_offset: 100
+    - name: TICK
+      description: Timer 1 countdown.
+      byte_offset: 104
     - name: SCAN_OFFSET
-      description: Active-scan offset (= gBleIPPara[20..23] << 1, set in `.L6` bit5 path).
+      description: Timer 2 load.
       byte_offset: 108
     - name: TX_BUF_PTR
-      description: TX buffer base (BB+0x70 in adv.rs; written before ADV GO).
+      description: Transmit DMA buffer address.
       byte_offset: 112
     - name: DMA_BUF
-      description: DMA buffer base address (= gBleIPPara[36] MEMAddr; required non-zero for LLE state machine to fire).
+      description: Receive DMA buffer address.
       byte_offset: 116
 
 fieldset/CTRL:
-  description: BLE_LLE CTRL — channel, whitening, mode, rate, GO.
+  description: Legacy field names only. Use CMD and configure the radio through BLE_BB.
   fields:
     - name: CHANNEL
-      description: BLE logical channel bits[5:0] (37/38/39 for ADV, 0..36 for data).
+      description: Legacy low bits including command and stop. Channel is in BLE_BB.CTRL.
       bit_offset: 0
       bit_size: 6
     - name: WHITEN
-      description: Whitening enable bit6 (DTM uses 0; ADV may use 1).
+      description: Legacy bit 6. Whitening is in BLE_BB.CTRL.
       bit_offset: 6
       bit_size: 1
     - name: MODE
-      description: TX/RX mode select bits[8:7] (TX path sets bit8; RX sets bit8+other).
+      description: Legacy bits 7 and 8. Direction is in BLE_BB.CTRL.
       bit_offset: 7
       bit_size: 2
     - name: RATE
-      description: PHY rate select bits[13:12] (00=1Mbps; non-zero=2M/Coded).
+      description: Legacy bits 12 and 13. PHY is in BLE_BB.CTRL.
       bit_offset: 12
       bit_size: 2
     - name: BLE_GO
-      description: BLE GO strobe bit23 (lui 0x800; set to fire TX/RX).
+      description: Legacy bit 23. Transmit trigger is in BLE_BB.CTRL.
       bit_offset: 23
       bit_size: 1
 
 fieldset/STATE_MACHINE:
-  description: BLE_LLE state machine value.
+  description: Legacy timing slot 1 view.
   fields:
     - name: STATE
-      description: 8-bit state (108=Sleep default; see register description).
+      description: Low byte of the turnaround timing word.
       bit_offset: 0
       bit_size: 8
+
+fieldset/CMD:
+  fields:
+    - name: RX
+      description: Write to start reception. Reads active while receiving.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX
+      description: Write to start transmission. Reads active while transmitting.
+      bit_offset: 1
+      bit_size: 1
+    - name: FORCE_STOP
+      description: Request a stop.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/CRC_AA_CFG:
+  fields:
+    - name: AUTO
+      description: Link control bit used for automatic sequencing.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/IRQSTAT:
+  fields:
+    - name: RX_DONE
+      description: Receive completion event.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX_DONE
+      description: Transmit completion event.
+      bit_offset: 1
+      bit_size: 1
+    - name: TMR0
+      description: Timer 0 event.
+      bit_offset: 13
+      bit_size: 1
+    - name: TMR1
+      description: Timer 1 event.
+      bit_offset: 14
+      bit_size: 1
+    - name: TMR2
+      description: Timer 2 event.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/GUARD:
+  fields:
+    - name: RX_DONE
+      description: Enable RX_DONE interrupt.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX_DONE
+      description: Enable TX_DONE interrupt.
+      bit_offset: 1
+      bit_size: 1
+    - name: TMR0
+      description: Enable TMR0 interrupt.
+      bit_offset: 13
+      bit_size: 1
+    - name: TMR1
+      description: Enable TMR1 interrupt.
+      bit_offset: 14
+      bit_size: 1
+    - name: TMR2
+      description: Enable TMR2 interrupt.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/MODE:
+  fields:
+    - name: OP
+      description: Operation (1 receive, 2 transmit, 5 calibration).
+      bit_offset: 0
+      bit_size: 3
+    - name: INITIATE
+      description: Set in initiator receive mode.
+      bit_offset: 7
+      bit_size: 1
