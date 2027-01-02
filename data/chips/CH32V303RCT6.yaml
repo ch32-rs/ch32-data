@@ -66,7 +66,7 @@ cores:
       - "../peripherals/FV2x_V3x_OPA.yaml"
       - "../peripherals/FV2x_V3x_BKP.yaml"
 
-    include_interrupts: "../interrupts/CH32V3.yaml"
+    include_interrupts: "../interrupts/CH32V303_D8.yaml"
     include_dma_channels:
       DMA1: "../dma/CH32V_V4F_DMA1.yaml"
       DMA2: "../dma/CH32V_V4F_DMA2.yaml"
