@@ -119,11 +119,7 @@ fieldset/CFGR0:
     bit_offset: 4
     bit_size: 4
     enum: HPRE
-  - name: PPRE1
-    description: PB1 (low-speed APB) prescaler.
-    bit_offset: 8
-    bit_size: 3
-    enum: PPRE
+  # Bits [10:8] are reserved (must be kept 0 per CH32H417RM §3.4.2 and ch32h417.h).
   - name: PPRE2
     description: PB2 (high-speed APB) prescaler, also feeds ADC prescaler.
     bit_offset: 11
